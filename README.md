@@ -47,7 +47,7 @@ The digital twin pipeline automatically extracts boundary-fitted subsets (`-cell
 
 
 ###  Multi-Run Reactor Comparison (`--compare`)
-Compare performance, hydrodynamics, and scale-up OPEX across saved runs (generates a Markdown summary, multi-panel bar chart, and single-page landscape PDF inside `results_comparaison/`):
+Compare performance, hydrodynamics, and scale-up OPEX across saved runs (generates a Markdown summary, multi-panel bar chart, and single-page landscape PDF inside `results_comparison/`):
 ```bash
 # Compare all saved runs using default metrics
 ./run.sh --compare
