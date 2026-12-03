@@ -34,14 +34,14 @@ foamToVTK -help
 
 The digital twin pipeline automatically extracts boundary-fitted subsets (`-cellSet`) and maps structural variables (Velocity, Pressure, and Species Transport) inside ParaView:
 
-| 3D Boundary-Fitted CFD (ParaView) | Industrial Plant Scale-Up Engineering |
+| 3D Boundary-Fitted CFD (ParaView) | Industrial Plant Scale-Up Engineering & Adsorption Kinetics + Modeling |
 | :---: | :---: |
 | ![Fixed-Bed CFD](results/fixed_bed/fixed_bed_cfd.png) | ![Fixed-Bed breakthrough & BDST](results/fixed_bed/breakthrough_models_fit.png) |
 | *A. Fixed-Bed Porous Plug-Flow Field* | *B. Fixed-Bed chemical adsorption* |
 | ![Batch CFD](results/batch/batch_cfd.png) | ![Batch isotherms](results/batch/batch_isotherms_kinetics.png) |
 | *C. Baffled Tank Multi-Impeller Mixing* | *D. Batch Sorption Kinetic Fit* |
 | ![Bubble Column CFD](results/bubble/bubble_column_cfd.png) | ![Bubble Scaleup](results/bubble/scaleup_optimization.png) |
-| *E. Two-Phase VoF Gas Plume Dispersal* | *F. Bubble Column Towar Sizing & OPEX* |
+| *E. Two-Phase VoF Gas Plume Dispersal* | *F. Bubble Column Tower Sizing & OPEX* |
 
 
 ###  Multi-Run Reactor Comparison (`--compare`)
@@ -69,7 +69,7 @@ reactor-digital-twin-scaleup/
 ├── process_scaleup/                # Sorption kinetics (Thomas, PSO), RTD variance, and sizing subroutines
 ├── reporting/                      # Automated Markdown & FPDF Engineering Design Report generator
 └── results/                        # Extracted VTK time-steps, validation plots, and engineering PDFs
-└── results_comparaison/            # Multi-run comparison tables (MD), landscape PDFs, and charts
+└── results_comparison/            # Multi-run comparison tables (MD), landscape PDFs, and charts
 
 
 ```
