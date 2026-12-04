@@ -62,7 +62,7 @@ foamToVTK -help
 ```bash
 ./run.sh --mode bubble-column --D 0.05 --H 0.40 --H-liquid 0.25 --Q-gas 600 --id bubble_column
 ```
-*(Tip: Append `--skip-cfd` to any command to bypass 3D OpenFOAM meshing/solving and generate rapid k_<sub>L</sub>a, RTD, and CAPEX/OPEX engineering reports in seconds.)*
+*(Tip: Append `--skip-cfd` to any command to bypass 3D OpenFOAM meshing/solving and generate rapid k<sub>L</sub>a, RTD, and CAPEX/OPEX engineering reports in seconds.)*
 
 ### 3. Multi-Run Reactor Comparison (`--compare`)
 Compare hydrodynamics, mass transfer, and plant OPEX across saved runs (outputs a Markdown summary, multi-panel bar chart, and single-page landscape PDF inside `results_comparison/`):
