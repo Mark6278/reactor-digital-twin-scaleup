@@ -47,7 +47,7 @@ def analyze_excel_breakthrough(
     Qe_graphical = q_total_mg / adsorbent_mass_g
 
     def thomas(time_arr, k_Th, q_e):
-        exp_term = (k_Th * q_e * adsorbent_mass_g / Q_mL_min) - (k_Th * C0_mg_L * time_arr)
+        exp_term = (k_Th * q_e * adsorbent_mass_g / Q_mL_min) - (k_Th * (C0_mg_L / 1000.0) * time_arr)
         return 1.0 / (1.0 + np.exp(np.clip(exp_term, -100, 100)))
 
     def yoon_nelson(time_arr, k_YN, tau):

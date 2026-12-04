@@ -23,7 +23,7 @@ def main():
         write_column_stl(R, a.H, f"{case}/constant/triSurface/reactor_column.stl")
         dc, fc = (150*(1-a.porosity)**2)/(dpm**2*a.porosity**3), (3.5*(1-a.porosity))/(dpm*a.porosity**3)
         
-        # Attribution dynamique des patchs d'entrée/sortie physiques selon le sens de l'écoulement
+        # Dynamically assign inlet/outlet patches based on flow direction
         if a.flow_direction == "upflow":
             inlet_patch = "reactor_column_inlet"
             outlet_patch = "reactor_column_outlet"
@@ -63,7 +63,7 @@ def main():
             dp_cfd = (float([l.split()[-1] for l in open(inf[-1]) if l.strip() and not l.startswith("#")][-1]) - float([l.split()[-1] for l in open(outf[-1]) if l.strip() and not l.startswith("#")][-1])) * rho
 
     kin = run_breakthrough_suite(a.excel, a.D, a.Z, a.mass, a.Q, a.C0, out_plot=f"{out}/breakthrough_models_fit.png") if os.path.exists(a.excel) else None
-    rtd = analyze_rtd_from_excel(a.rtd_excel, Vm3*1e6*a.porosity, a.Q, out_plot=f"{out}/rtd_analysis.png") if (a.rtd_excel and a.rtd_excel.lower() != "none" and os.path.exists(a.rtd_excel)) else None
+    rtd = analyze_rtd_from_excel(a.rtd_excel, Vm3*1e6*a.porosity, a.Q, L_m=a.Z, out_plot=f"{out}/rtd_analysis.png") if (a.rtd_excel and a.rtd_excel.lower() != "none" and os.path.exists(a.rtd_excel)) else None
     qe, qb = (kin["Thomas_Qe_mg_g"], kin["qb_mg_g"]) if kin else (1.5, 1.1)
     opt = run_aspect_ratio_optimization("fixed-bed", a.Q_plant, ebct, a.currency, a.temp_C, a.elec_cost, {"C0_mg_L":a.C0,"Qe_mg_g":qe,"qb_mg_g":qb,"bulk_density_kg_m3":rhob,"dp_mm":a.dp,"porosity":a.porosity}, out_plot=f"{out}/scaleup_optimization.png")
     plant = run_plant_scaleup(a.Q_plant, a.C0, ebct, qe, qb, rhob, a.dp, a.porosity, opt["best"]["ratio"], electricity_cost=a.elec_cost, currency=a.currency, temp_C=a.temp_C)

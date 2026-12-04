@@ -15,7 +15,7 @@ Usage:
 Modes:
   fixed-bed       3D Darcy-Forchheimer packed bed CFD + Breakthrough + RTD + Scale-up
   batch           3D Dual-PBT MRF k-epsilon CFD + Isotherms/Kinetics + Scale-up
-  bubble-column   3D Two-Phase VoF 12-Hole Sparger CFD + kLa + RTD + Plant Scale-up
+  bubble-column   3D Two-Phase Euler-Lagrange 8-Hole Sparger CFD + kLa + RTD + Scale-up
   --compare       Compare saved runs & generate PDF, Markdown, and comparison charts
 
 --------------------------------------------------------------------------------
@@ -60,7 +60,7 @@ Modes:
   --bubble-mm <float>       Optional Sauter bubble diameter d32 [mm]   (default: auto)
   --high-res-sparger        Use fine 18x18x48 (level 3) sparger mesh   (default: fast 15x15x40)
   --rtd-excel <path>        Optional liquid tracer RTD Excel file      (default: None)
-  --end-time <float>        Transient VoF simulation end time [s]      (default: 2.0)
+  --end-time <float>        Transient Euler-Lagrange end time [s]      (default: 1.2)
 
 --------------------------------------------------------------------------------
 4. COMPARISON OPTIONS (--compare)

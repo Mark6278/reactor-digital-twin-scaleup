@@ -11,21 +11,20 @@ from fpdf import FPDF
 from fpdf.enums import XPos, YPos
 
 
-# Built-in aliases -> (Short Header, Possible Report Keys, Format, Plot in Chart?)
 METRIC_CATALOG = {
     "c0": ("C0", ["Inlet Concentration (C0)", "Feed Concentration (C0)", "Initial Concentration (C0)", "Influent Concentration (C0)", "C0"], "{:.2f}", False),
     "q": ("Q (mL/min)", ["Volumetric Flow Rate (Q)", "Liquid Flow Rate (Q)"], "{:.1f}", False),
     "q_gas": ("Q-gas", ["Gas Flow Rate (Q-gas)", "Gas Flow Rate (Qg)", "Volumetric Gas Flow Rate (Qg)", "Gas Volumetric Flow Rate"], "{:.2f}", True),
-    "porosity": ("Porosity", ["Bed Porosity (ε)", "Porosity (ε)", "Void Fraction (ε)", "Bed Voidage", "Porosity"], "{:.3f}", True),
-    "ebct": ("EBCT/tau", ["Empty Bed Contact Time (EBCT / τ)", "Liquid Hydraulic Space Time (τ)", "Hydraulic Space Time (τ)"], "{:.2f}", True),
+    "porosity": ("Porosity", ["Bed Void Fraction / Porosity (ε)", "Bed Porosity (ε)", "Porosity (ε)", "Void Fraction (ε)", "Porosity"], "{:.3f}", True),
+    "ebct": ("EBCT/tau", ["Empty Bed Contact Time (EBCT / τ)", "Liquid Hydraulic Space Time (τ)", "Hydraulic Space Time (τ)", "Agitated Batch Contact Time (t90%)"], "{:.2f}", True),
     "tb": ("tb (min)", ["Breakthrough Time (tb at 5% C/C0)", "Breakthrough Time (tb)"], "{:.1f}", False),
-    "qe": ("Qe (mg/g)", ["Equilibrium Capacity (Qe,exp / Qe,Thomas)", "Equilibrium Capacity (Qe)"], "{:.2f}", False),
+    "qe": ("Qe (mg/g)", ["Equilibrium Capacity (Qe,exp / Qe,Thomas)", "Equilibrium Capacity (Qe)", "Langmuir Monolayer Capacity (qmax / KL)"], "{:.2f}", False),
     "r": ("R (%)", ["Column Removal Efficiency (R%)", "Removal Efficiency (R%)"], "{:.1f}", False),
     "kla": ("kLa (1/h)", ["Volumetric Mass Transfer (kLa)"], "{:.1f}", True),
     "n": ("N (CSTR)", ["Tanks-in-Series Number (N)"], "{:.2f}", True),
     "plant_d": ("Plant D (m)", ["Commercial Vessel Diameter (Dplant)"], "{:.2f}", False),
     "plant_z": ("Plant Z (m)", ["Commercial Active Height (Zplant)"], "{:.2f}", False),
-    "dp": ("Plant dP (kPa)", ["Industrial Pressure Drop (DeltaP / Gradient)", "Pressure Drop (DeltaP)"], "{:.2f}", True),
+    "dp": ("Plant dP (kPa)", ["Industrial Pressure Drop (ΔP / Gradient)", "Industrial Pressure Drop (DeltaP / Gradient)", "Pressure Drop (ΔP)", "Pressure Drop (DeltaP)"], "{:.2f}", True),
     "opex": ("Annual OPEX", ["Estimated Annual Power OPEX"], "raw", True),
 }
 
@@ -36,7 +35,6 @@ PALETTE = ["#1f77b4", "#2ca02c", "#ff7f0e", "#9467bd", "#d62728", "#17becf", "#8
 def extract_number(raw_str, key_hint=""):
     if not raw_str:
         return None
-    # Special case: kLa often formatted as "0.012 s-1 (43.2 h-1)"
     if "kla" in key_hint.lower():
         m_kla = re.search(r"\(([\d.]+)\s*h-1\)", raw_str)
         if m_kla:
@@ -63,18 +61,13 @@ def parse_report_md(md_path):
                 if key and key.lower() not in ("parameter", "metric", "property", "variable"):
                     raw_metrics[key] = val_str
 
-    return {
-        "Run_ID": run_id,
-        "Mode": mode,
-        "raw": raw_metrics,
-    }
+    return {"Run_ID": run_id, "Mode": mode, "raw": raw_metrics}
 
 
 def resolve_metric_value(run_data, spec):
     raw_map = run_data["raw"]
     norm = spec.strip().lower().replace("-", "_")
 
-    # 1. Check built-in catalog
     if norm in METRIC_CATALOG:
         header, candidate_keys, fmt, _ = METRIC_CATALOG[norm]
         for k in candidate_keys:
@@ -84,16 +77,15 @@ def resolve_metric_value(run_data, spec):
                 if fmt == "raw":
                     return header, raw_val, num_val
                 return header, (fmt.format(num_val) if num_val is not None else raw_val), num_val
-        # Fallback: fuzzy match inside raw_map keys
-        for rk, rv in raw_map.items():
-            if re.search(rf"(?<![a-z0-9/]){re.escape(norm)}(?![a-z0-9])", rk.lower().replace("-", "_")):
-                num_val = extract_number(rv, rk)
-                if fmt == "raw":
-                    return header, rv, num_val
-                return header, (fmt.format(num_val) if num_val is not None else rv), num_val
+        if len(norm) > 1:
+            for rk, rv in raw_map.items():
+                if re.search(rf"(?<![a-z0-9/]){re.escape(norm)}(?![a-z0-9])", rk.lower().replace("-", "_")):
+                    num_val = extract_number(rv, rk)
+                    if fmt == "raw":
+                        return header, rv, num_val
+                    return header, (fmt.format(num_val) if num_val is not None else rv), num_val
         return header, "-", None
 
-    # 2. Exact match first, then word match (excluding "mass transfer" when querying "mass")
     spec_clean = spec.strip()
     for rk, rv in raw_map.items():
         if spec_clean.lower() == rk.lower():
@@ -128,12 +120,7 @@ def main():
 
     parser = argparse.ArgumentParser(description="Compare multiple saved reactor digital twin runs")
     parser.add_argument("--ids", nargs="*", default=None, help="Specific run IDs inside results/ (default: all runs)")
-    parser.add_argument(
-        "--metrics",
-        nargs="+",
-        default=None,
-        help="Metrics to compare (e.g., porosity Q-gas C0 EBCT N dP OPEX, or 'all', or any report key)",
-    )
+    parser.add_argument("--metrics", nargs="+", default=None, help="Metrics to compare (e.g., porosity Q-gas C0 EBCT N dP OPEX, or 'all')")
     parser.add_argument("--out-dir", type=str, default=None, help="Output folder for comparison report & chart")
     args = parser.parse_args()
 
@@ -155,7 +142,6 @@ def main():
     runs = [parse_report_md(p) for p in md_files]
     ids = [r["Run_ID"] for r in runs]
 
-    # Resolve selected metrics
     if not args.metrics:
         selected_specs = DEFAULT_METRICS
     elif len(args.metrics) == 1 and args.metrics[0].lower() == "all":
@@ -168,7 +154,6 @@ def main():
     else:
         selected_specs = args.metrics
 
-    # Build resolved table: headers + per-run display strings & numeric values
     headers = ["Run ID", "Mode"]
     col_numeric = {spec: [] for spec in selected_specs}
     table_rows = []
@@ -183,21 +168,16 @@ def main():
             col_numeric[spec].append(num_v)
         table_rows.append(row_disp)
 
-    # Exclude metrics that are "-" across all compared runs
-    keep_idx = [0, 1] + [
-        c for c in range(2, len(headers))
-        if any(row[c] != "-" for row in table_rows)
-    ]
+    keep_idx = [0, 1] + [c for c in range(2, len(headers)) if any(row[c] != "-" for row in table_rows)]
     headers = [headers[c] for c in keep_idx]
     table_rows = [[row[c] for c in keep_idx] for row in table_rows]
     selected_specs = [selected_specs[c - 2] for c in keep_idx if c >= 2]
 
     if args.out_dir is None:
         folder_name = build_out_dir_name(ids)
-        args.out_dir = os.path.join(project_root, "results_comparaison", folder_name)
+        args.out_dir = os.path.join(project_root, "results_comparison", folder_name)
     os.makedirs(args.out_dir, exist_ok=True)
 
-    # 1. Generate Dynamic Comparison Chart (numeric metrics only, up to 6 subplots)
     plottable = []
     for i, spec in enumerate(selected_specs):
         vals = col_numeric[spec]
@@ -231,7 +211,6 @@ def main():
         plt.savefig(chart_path, dpi=300)
         plt.close(fig)
 
-    # 2. Generate Markdown Summary
     md_lines = [
         "# Multi-Run Reactor Digital Twin Comparison Report",
         "",
@@ -245,7 +224,6 @@ def main():
     with open(md_path, "w", encoding="utf-8") as f:
         f.write("\n".join(md_lines))
 
-    # 3. Generate Landscape PDF Summary (auto-scaled widths to fit A4 landscape)
     pdf = FPDF(orientation="L", unit="mm", format="A4")
     pdf.set_margins(10, 12, 10)
     pdf.add_page()
@@ -253,7 +231,6 @@ def main():
     pdf.cell(pdf.epw, 8, "Multi-Run Reactor Digital Twin & Scale-Up Comparison", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.ln(2)
 
-    # Proportional column widths summing to pdf.epw (~277 mm)
     raw_weights = [30, 22] + [max(16, min(36, len(h) * 1.6)) for h in headers[2:]]
     scale = pdf.epw / sum(raw_weights)
     widths = [w * scale for w in raw_weights]
@@ -272,11 +249,11 @@ def main():
     if chart_path:
         pdf.ln(4)
         pdf.image(chart_path, w=pdf.epw, h=min(pdf.h - pdf.get_y() - 10, 125), keep_aspect_ratio=True)
-        pdf_path = os.path.join(args.out_dir, "Comparison_Report.pdf")
-        pdf.output(pdf_path)
-        print(f"[COMPARE] Compared {len(runs)} runs ({len(selected_specs)} metrics) -> {pdf_path}")
+
+    pdf_path = os.path.join(args.out_dir, "Comparison_Report.pdf")
+    pdf.output(pdf_path)
+    print(f"[COMPARE] Compared {len(runs)} runs ({len(selected_specs)} metrics) -> {pdf_path}")
 
 
 if __name__ == "__main__":
     main()
-    

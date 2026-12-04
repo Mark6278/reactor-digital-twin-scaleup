@@ -34,7 +34,7 @@ def run_breakthrough_suite(
     bulk_density_kg_m3 = (mass_g / 1000.0) / (V_bed_mL * 1e-6)
 
     # 3. Graphical Integration -> Total Capacity Qe
-    q_total_mg = (Q_mL_min / 1000.0) * C0_mg_L * np.trapezoid(1.0 - np.minimum(C_C0, 1.0), t)
+    q_total_mg = (Q_mL_min / 1000.0) * C0_mg_L * (getattr(np, "trapezoid", None) or getattr(np, "trapz"))(1.0 - np.minimum(C_C0, 1.0), t)
     Qe_exp = q_total_mg / mass_g
     t_span = float(t.max() - t.min()) if len(t) > 1 else float(t.max())
     m_total_fed_mg = (Q_mL_min / 1000.0) * C0_mg_L * t_span
@@ -105,7 +105,7 @@ def run_breakthrough_suite(
 
     mask_tb = t_grid <= tb_min
     if np.sum(mask_tb) > 1:
-        q_b_total_mg = (Q_mL_min / 1000.0) * C0_mg_L * np.trapezoid(1.0 - c_grid[mask_tb], t_grid[mask_tb])
+        q_b_total_mg = (Q_mL_min / 1000.0) * C0_mg_L * (getattr(np, "trapezoid", None) or getattr(np, "trapz"))(1.0 - c_grid[mask_tb], t_grid[mask_tb])
     else:
         q_b_total_mg = (Q_mL_min / 1000.0) * C0_mg_L * tb_min * (1.0 - tb_ratio / 2.0)
     qb_mg_g = q_b_total_mg / mass_g
