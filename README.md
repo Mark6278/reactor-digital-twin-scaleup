@@ -28,7 +28,7 @@ Every generated `Engineering_Design_Report.pdf` integrates fundamental CRE metri
 
 * **Adsorption Isotherm Equilibria (Sorption Thermodynamics):** Automated regression of Langmuir and Freundlich models to define monolayer capacities $q_{max}$, separation factors $R_L$, and intensity parameters (n), quantifying thermodynamic affinity.
 * **Transient Kinetic Fit & Mechanisms:** Least-squares optimization of Pseudo-First-Order (PFO), Pseudo-Second-Order (PSO), Thomas, Yoon–Nelson, and Bohart–Adams column breakthrough models to distinguish between diffusion-limited transport and activation-energy-controlled chemisorption.
-* **Non-Ideal Reactor Hydrodynamics (RTD Tracking):** Analysis of continuous tracer inputs using the Tanks-in-Series (TIS) model to extract dimensionless variance $sigma_{tea}^2$, axial dispersion Peclet number (Pe), and active macro-mixing volume fraction vs. stagnant dead-zones $V_{\text{dead}}$.
+* **Non-Ideal Reactor Hydrodynamics (RTD Tracking):** Analysis of continuous tracer inputs using the Tanks-in-Series (TIS) model to extract dimensionless variance $\sigma_{teta}^2$, axial dispersion Peclet number (Pe), and active macro-mixing volume fraction vs. stagnant dead-zones $V_{\text{dead}}$.
 
 ---
 
@@ -62,7 +62,7 @@ foamToVTK -help
 ```bash
 ./run.sh --mode bubble-column --D 0.05 --H 0.40 --H-liquid 0.25 --Q-gas 600 --id bubble_column
 ```
-*(Tip: Append `--skip-cfd` to any command to bypass 3D OpenFOAM meshing/solving and generate rapid $k_{\text{La}}$, RTD, and CAPEX/OPEX engineering reports in seconds.)*
+*(Tip: Append `--skip-cfd` to any command to bypass 3D OpenFOAM meshing/solving and generate rapid $k_La$, RTD, and CAPEX/OPEX engineering reports in seconds.)*
 
 ### 3. Multi-Run Reactor Comparison (`--compare`)
 Compare hydrodynamics, mass transfer, and plant OPEX across saved runs (outputs a Markdown summary, multi-panel bar chart, and single-page landscape PDF inside `results_comparison/`):
