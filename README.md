@@ -1,12 +1,5 @@
 # Industrial Reactor Digital Twin & Process Scale-Up Engine
 
-[![Python 3.10+](https://shields.io)](https://python.org)
-[![OpenFOAM v14](https://shields.io)](https://openfoam.org)
-[![License: MIT](https://shields.io)](https://opensource.org)
-[![Platform: Linux | WSL2](https://shields.io)](https://openfoam.org)
-
-
-
 An end-to-end, modular **3D CAD/CFD (OpenFOAM 14) + Chemical Reaction Engineering + Industrial Plant Scale-Up** pipeline supporting fixed-bed, batch, and bubble-column reactors via a unified CLI (`./run.sh`).
 
 ---
